@@ -151,6 +151,16 @@ h6 {
     border: 2px solid #1685ed;
 }
 
+.center-box {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+.download-class {
+    margin: 10px;
+}
+
 .php-email-form .sent-message {
   display: none;
   color: #ffffff;
