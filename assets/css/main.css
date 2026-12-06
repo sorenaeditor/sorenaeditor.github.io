@@ -101,6 +101,56 @@ h6 {
   font-weight: 600;
 }
 
+.download-class {
+    display: inline-block;
+    margin: 10px;
+    padding: 15px 25px;
+    text-decoration: none;
+}
+
+.register-btn {
+    position: absolute;
+    left: 20px;
+    top: 20px;
+}
+
+.register-btn {
+    display: inline-block;
+    background: #1685ed;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.register-btn:hover {
+    background: #005bb5;
+    transform: scale(1.05);
+}
+
+#user-profile {
+    position: absolute;
+    left: 20px;
+    top: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #182538;
+    padding: 8px 15px;
+    border-radius: 30px;
+    color: white;
+}
+
+#user-photo {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #1685ed;
+}
+
 .php-email-form .sent-message {
   display: none;
   color: #ffffff;

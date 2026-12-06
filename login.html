@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ورود و ثبت نام</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Tahoma, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #101827, #263b5b);
+    color: white;
+}
+
+.container {
+    width: 370px;
+    max-width: 92%;
+    background: #182538;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px #0008;
+    text-align: center;
+}
+
+h2 {
+    margin-bottom: 25px;
+    color: #55aaff;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin: 9px 0;
+    border: 1px solid #344760;
+    border-radius: 10px;
+    background: #101b2b;
+    color: white;
+    outline: none;
+}
+
+input:focus {
+    border-color: #55aaff;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #1685ed;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0068c9;
+}
+
+.google {
+    background: white;
+    color: #222;
+}
+
+.google:hover {
+    background: #ddd;
+}
+
+.switch {
+    color: #55aaff;
+    cursor: pointer;
+    margin-top: 20px;
+    display: block;
+}
+
+#message {
+    margin-top: 15px;
+    font-size: 13px;
+    color: #ffbaba;
+}
+
+#account {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="authBox">
+
+    <h2 id="title">ثبت نام در سایت</h2>
+
+    <form id="authForm">
+
+        <input
+            type="email"
+            id="email"
+            placeholder="ایمیل شما"
+            required
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="رمز عبور"
+            minlength="6"
+            required
+        >
+
+        <button type="submit" id="submitBtn">
+            ثبت نام
+        </button>
+
+    </form>
+
+    <button class="google" id="googleBtn">
+        🌐 ورود با حساب گوگل
+    </button>
+
+    <span class="switch" id="switchBtn">
+        حساب کاربری داری؟ ورود کن
+    </span>
+
+    <p id="message"></p>
+
+</div>
+
+<div class="container" id="account">
+
+    <h2>خوش آمدی! 🎉</h2>
+    <p id="userEmail"></p>
+    <button id="logoutBtn">خروج از حساب</button>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+
+import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    GoogleAuthProvider,
+    signInWithPopup,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+// اطلاعات Firebase خودت را اینجا قرار بده
+const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+let isLogin = false;
+
+const form = document.getElementById("authForm");
+const title = document.getElementById("title");
+const submitBtn = document.getElementById("submitBtn");
+const switchBtn = document.getElementById("switchBtn");
+const message = document.getElementById("message");
+
+// تغییر بین ورود و ثبت نام
+switchBtn.onclick = () => {
+
+    isLogin = !isLogin;
+
+    title.innerText = isLogin ? "ورود به حساب" : "ثبت نام در سایت";
+
+    submitBtn.innerText = isLogin ? "ورود" : "ثبت نام";
+
+    switchBtn.innerText = isLogin
+        ? "حساب نداری؟ ثبت نام کن"
+        : "حساب کاربری داری؟ ورود کن";
+
+    message.innerText = "";
+};
+
+// ثبت نام و ورود با ایمیل
+form.addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    message.innerText = "لطفاً صبر کن...";
+
+    try {
+
+        if (isLogin) {
+
+            await signInWithEmailAndPassword(
+                auth, email, password
+            );
+
+        } else {
+
+            await createUserWithEmailAndPassword(
+                auth, email, password
+            );
+
+        }
+
+    } catch (error) {
+
+        message.innerText = "خطا: " + error.message;
+
+    }
+
+});
+
+// ورود با گوگل
+document.getElementById("googleBtn").onclick = async () => {
+
+    try {
+
+        await signInWithPopup(auth, provider);
+
+    } catch (error) {
+
+        message.innerText = "خطا در ورود گوگل: " + error.message;
+
+    }
+
+};
+
+// بررسی وضعیت حساب کاربری
+onAuthStateChanged(auth, (user) => {
+
+    if (user) {
+
+        document.getElementById("authBox").style.display = "none";
+        document.getElementById("account").style.display = "block";
+
+        document.getElementById("userEmail").innerText =
+            user.displayName || user.email;
+
+    } else {
+
+        document.getElementById("authBox").style.display = "block";
+        document.getElementById("account").style.display = "none";
+
+    }
+
+});
+
+// خروج از حساب
+document.getElementById("logoutBtn").onclick = async () => {
+
+    await signOut(auth);
+
+};
+
+</script>
+
+</body>
+</html>
